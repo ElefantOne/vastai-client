@@ -1,0 +1,15 @@
+{
+    "offer_id": 1234567,
+    "image": "nvidia/cuda:12.3.2-base-ubuntu22.04",
+    "disk": 32,
+    "label": "trainer",
+    "runtype": "ssh",
+    "target_state": "running",
+    "env": "-e JUPYTER_TOKEN=secret -p 8080:8080/tcp -p 22:22/tcp",
+    "onstart": "echo Vast.ai instance is ready",
+    "volume_info": {
+        "size": 40,
+        "mount_path": "/workspace",
+        "create_new": true
+    }
+}

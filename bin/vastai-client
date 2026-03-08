@@ -1,0 +1,43 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$vendorAutoload = __DIR__ . '/../vendor/autoload.php';
+
+if (is_file($vendorAutoload)) {
+    require $vendorAutoload;
+} else {
+    require __DIR__ . '/../autoload.php';
+}
+
+use VastAiClient\Application;
+use VastAiClient\Command\CreateInstanceCommand;
+use VastAiClient\Command\DestroyInstanceCommand;
+use VastAiClient\Command\HelpCommand;
+use VastAiClient\Command\ListInstancesCommand;
+use VastAiClient\Command\ListOffersCommand;
+use VastAiClient\Config\Environment;
+use VastAiClient\Console\ArgvInput;
+use VastAiClient\Console\Output;
+use VastAiClient\Http\CurlHttpClient;
+use VastAiClient\VastAi\VastAiClient;
+
+$input = new ArgvInput($_SERVER['argv']);
+$output = new Output();
+$environment = Environment::fromGlobals($_ENV, $_SERVER);
+$httpClient = new CurlHttpClient();
+$vastAiClient = new VastAiClient($httpClient, $environment);
+
+$application = new Application(
+    [
+        new HelpCommand(),
+        new ListInstancesCommand($vastAiClient),
+        new CreateInstanceCommand($vastAiClient),
+        new DestroyInstanceCommand($vastAiClient),
+        new ListOffersCommand($vastAiClient),
+    ],
+    'Vast.ai CLI Client',
+);
+
+exit($application->run($input, $output));
